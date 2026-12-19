@@ -1,0 +1,92 @@
+@startuml modelo-estrella
+!theme plain
+skinparam dpi 200
+skinparam linetype ortho
+skinparam nodesep 90
+skinparam ranksep 70
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam roundcorner 8
+skinparam ArrowColor #555555
+skinparam class {
+  BorderColor #2F4F6F
+  BackgroundColor #E8F1FB
+  HeaderBackgroundColor #4A7BB7
+  FontColor #FFFFFF
+  AttributeFontColor #222222
+}
+skinparam class<<FACT>> {
+  BackgroundColor #FFF6D6
+  HeaderBackgroundColor #E0A100
+  BorderColor #8A6400
+}
+hide circle
+hide methods
+hide stereotype
+
+title Modelo Estrella – DW Alicorp Soluciones B2B
+
+entity "dim_cliente" as cli {
+  <b>PK</b> id_cliente : INT
+  --
+  cliente : VARCHAR(150)
+  tipo_cliente : VARCHAR(50)
+  segmento : VARCHAR(100)
+  ubicacion : VARCHAR(150)
+}
+
+entity "dim_producto" as pro {
+  <b>PK</b> id_producto : INT
+  --
+  producto : VARCHAR(150)
+  categoria : VARCHAR(100)
+  marca : VARCHAR(100)
+  presentacion : VARCHAR(100)
+  unidad_medida : VARCHAR(30)
+}
+
+entity "dim_tiempo" as tie {
+  <b>PK</b> fecha : DATE
+  --
+  anio : INT
+  mes : INT
+  trimestre : INT
+  semestre : INT
+}
+
+entity "dim_canal" as can {
+  <b>PK</b> id_canal : INT
+  --
+  canal : VARCHAR(100)
+  tipo_canal : VARCHAR(50)
+  es_digital : BOOLEAN
+}
+
+entity "dim_pedido" as ped {
+  <b>PK</b> id_pedido : VARCHAR(30)
+  --
+  fecha_entrega_programada : DATE
+  estado_pedido : VARCHAR(30)
+}
+
+entity "fact_ventas_b2b" as fact <<FACT>> {
+  <b>PK</b> id_detalle_venta : BIGINT
+  --
+  <b>FK</b> id_pedido : VARCHAR(30)
+  <b>FK</b> id_cliente : INT
+  <b>FK</b> id_producto : INT
+  <b>FK</b> id_canal : INT
+  <b>FK</b> fecha : DATE
+  --
+  <i>Medidas</i>
+  cantidad : DECIMAL(18,3)
+  monto_venta_neta : DECIMAL(18,2)
+}
+
+cli ||--o{ fact : id_cliente
+pro ||--o{ fact : id_producto
+tie ||-right---o{ fact : fecha
+fact }o-right---|| can : id_canal
+fact }o--|| ped : id_pedido
+
+@enduml

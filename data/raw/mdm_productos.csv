@@ -1,0 +1,25 @@
+product_code,description,category,brand,packaging,base_uom,conversion_factor,sales_uom
+000000000000100101,Harina de trigo especial panadera,Harinas,Nicolini,Bolsa de 50 kg,kg,50,BOL
+000000000000100102,Harina de trigo extra,Harinas,Nicolini,Bolsa de 50 kg,kg,50,BOL
+000000000000100103,Harina pastelera,Harinas,Nicolini,Bolsa de 25 kg,kg,25,BOL
+000000000000100104,Harina integral,Harinas,Nicolini,Bolsa de 25 kg,kg,25,BOL
+000000000000100201,Fideo spaghetti,Pastas,Nicolini,Bolsa de 5 kg,kg,5,BOL
+000000000000100202,Fideo tallarín,Pastas,Nicolini,Bolsa de 5 kg,kg,5,BOL
+000000000000100203,Fideo canuto,Pastas,Nicolini,Bolsa de 5 kg,kg,5,BOL
+000000000000100301,Margarina multiuso,Margarinas y mantecas,Primavera,Caja de 10 kg,kg,10,CJA
+000000000000100302,Margarina hojaldre,Margarinas y mantecas,Primavera,Caja de 10 kg,kg,10,CJA
+000000000000100303,Manteca vegetal,Margarinas y mantecas,Primavera,Caja de 20 kg,kg,20,CJA
+000000000000100304,Margarina para cremas,Margarinas y mantecas,Sello de Oro,Balde de 10 kg,kg,10,BAL
+000000000000100305,Margarina de mesa,Margarinas y mantecas,Sello de Oro,Caja de 5 kg,kg,5,CJA
+000000000000100401,Aceite vegetal,Aceites,Crisol,Bidón de 20 L,L,20,BID
+000000000000100402,Aceite vegetal,Aceites,Crisol,Caja 12 x 1 L,L,12,CJA
+000000000000100403,Aceite para fritura prolongada,Aceites,Crisol,Bidón de 18 L,L,18,BID
+000000000000100501,Detergente industrial,Limpieza,Sapolio Profesional,Saco de 15 kg,kg,15,SAC
+000000000000100502,Lejía concentrada,Limpieza,Sapolio Profesional,Galón de 4 L,L,4,GLN
+000000000000100503,Lavavajilla líquido,Limpieza,Sapolio Profesional,Galón de 3.6 L,L,3.6,GLN
+000000000000100504,Desengrasante,Limpieza,Sapolio Profesional,Galón de 3.8 L,L,3.8,GLN
+000000000000100505,Suavizante textil,Limpieza,Sapolio Profesional,Galón de 3.8 L,L,3.8,GLN
+000000000000100601,Levadura fresca,Insumos de panificación,Socios comerciales,Caja de 10 kg,kg,10,CJA
+000000000000100602,Mejorador de masa,Insumos de panificación,Socios comerciales,Bolsa de 10 kg,kg,10,BOL
+000000000000100603,Azúcar rubia,Insumos de panificación,Socios comerciales,Bolsa de 50 kg,kg,50,BOL
+000000000000100604,Sal industrial,Insumos de panificación,Socios comerciales,Bolsa de 25 kg,kg,25,BOL

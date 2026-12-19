@@ -1,0 +1,15 @@
+# Credenciales
+.env
+
+# Entornos y editores
+.venv/
+.idea/
+__pycache__/
+.DS_Store
+
+# Artefactos generados (se regeneran con scripts/exportar_dashboard_kpis_zip.py)
+dist/
+
+# Documentos académicos y respaldos
+docs/*.docx
+docs/*respaldo*

@@ -1,0 +1,53 @@
+@startuml flujo-etl
+!theme plain
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam roundcorner 10
+skinparam ArrowColor #444444
+skinparam ArrowThickness 1.6
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam rectangle {
+  BorderColor #2F4F6F
+}
+left to right direction
+
+title Flujo ETL – Alicorp Soluciones B2B\n<size:12><i>python -m etl.main</i></size>
+
+rectangle "**FUENTES**\n(9 archivos CSV)" as F #F3F3F3 {
+  rectangle "**SAP S/4HANA (SD)**\nKNA1 · VBAK · VBAP\nT005U · T016T" as SAP #DDEBF7
+  rectangle "**Insuma** (canal digital)\nusers · orders\norder_items" as INS #E2F0D9
+  rectangle "**Product MDM (Stibo)**\nmdm_productos" as MDM #FCE4D6
+}
+
+rectangle "**ESQUEMA staging**\n<i>(PostgreSQL / Supabase)</i>" as STG #FFF2CC {
+  rectangle "Tablas crudas 1 a 1\nsap_* · insuma_* · mdm_productos\n----\nTodo **TEXT**, sin PK ni limpieza\n+ _archivo, _cargado_en" as RAW #FFFBEA
+  rectangle "Control\n----\netl_ejecucion (bitácora)\netl_rechazos" as CTRL #FFFBEA
+}
+
+rectangle "**TRANSFORM**\n<i>etl/transform.py (pandas)</i>\n----\n1. Limpieza (espacios, RUC, ceros, duplicados)\n2. Estandarización (fechas, UTC→Lima, estados, unidad base)\n3. Homologación (segmentos, canales)\n4. Integración SAP + Insuma por **RUC**\n5. Derivación (es_digital, tipo_cliente, calendario)\n6. Validación (solo Entregado / En despacho)" as TR #E4DFEC
+
+file "**docs/mapeo_datos.xlsx**\nFuentes · Mapeo físico\nReglas · Homologaciones\nTrazabilidad KPI" as MAP #FFFFFF
+
+rectangle "**ESQUEMA dw – Modelo estrella**" as DW #DEEAF6 {
+  rectangle "dim_cliente\ndim_producto\ndim_canal\ndim_tiempo\ndim_pedido\n<i>(upsert)</i>" as DIMS #FFFFFF
+  rectangle "**fact_ventas_b2b**\ncantidad\nmonto_venta_neta" as FACT #FFE699
+}
+
+rectangle "**Vistas KPI**\n<i>sql/03_vistas_superset.sql</i>\nvw_ventas\nvw_kpi_periodo\nvw_kpi_avance_meta" as VW #F2F2F2
+
+rectangle "**Apache Superset**\nDashboard 4 KPIs" as SS #C6E0B4
+
+SAP --> RAW : **1. EXTRACT**\nCOPY tal cual
+INS --> RAW
+MDM --> RAW
+RAW --> TR : **2. TRANSFORM**
+MAP ..> TR : reglas
+TR --> CTRL : rechazos
+TR --> DIMS : **3. LOAD**\n1 transacción
+DIMS --> FACT : FK\n(dims primero)
+FACT --> VW : control de\ntotales OK
+VW --> SS
+
+@enduml
