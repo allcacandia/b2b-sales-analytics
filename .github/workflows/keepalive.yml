@@ -1,0 +1,52 @@
+# Mantiene activos el proyecto gratuito de Supabase y el dashboard de Streamlit.
+#  - Supabase pausa los proyectos gratuitos tras 7 dias sin actividad en la base.
+#  - Streamlit Community Cloud duerme las apps tras ~12 horas sin visitas.
+# Necesita el secret DATABASE_URL (usuario de solo lectura streamlit_lector).
+name: Keepalive
+
+on:
+  schedule:
+    - cron: "0 13 */2 * *"   # Supabase: cada 2 dias (13:00 UTC = 08:00 Lima)
+    - cron: "17 */6 * * *"   # Streamlit: cada 6 horas
+  workflow_dispatch:          # ejecucion manual desde la pestaña Actions
+
+permissions:
+  contents: read
+
+jobs:
+  supabase:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 13 */2 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consultar el data mart
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -At -c \
+            "SELECT 'filas en fact_ventas_b2b: ' || count(*) FROM dw.fact_ventas_b2b"
+
+  streamlit:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 */6 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar Playwright
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+      - name: Abrir el dashboard
+        env:
+          STREAMLIT_APP_URL: ${{ vars.STREAMLIT_APP_URL }}
+        run: python scripts/despertar_streamlit.py
+      - name: Captura si fallo
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: streamlit-keepalive
+          path: streamlit_keepalive.png
+          if-no-files-found: ignore

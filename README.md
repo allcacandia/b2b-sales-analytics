@@ -120,6 +120,7 @@ Las reglas completas y su trazabilidad hasta cada KPI están en [`docs/mapeo_dat
 ├── scripts/
 │   ├── generar_datos.py              Genera los datos simulados (semilla fija)
 │   ├── crear_usuario_lectura.py      Crea el usuario de solo lectura para la app
+│   ├── despertar_streamlit.py        Abre el dashboard para que no se duerma
 │   ├── crear_dashboard_kpis_preset.py Crea el dashboard BSC por API
 │   └── exportar_dashboard_kpis_zip.py Exporta el dashboard como ZIP importable
 └── docs/                     Guías, mapeo de datos y diagramas
@@ -168,6 +169,12 @@ streamlit run app/streamlit_app.py
 2. Elige el repositorio, la rama `main` y el archivo `app/streamlit_app.py`.
 3. En **Advanced settings → Secrets**, pega el contenido de `app/.streamlit/secrets.toml`.
 4. Pulsa **Deploy**. La app queda en una URL pública `*.streamlit.app`.
+
+**Mantenerlo activo.** El workflow `.github/workflows/keepalive.yml` evita que los planes gratuitos se apaguen:
+- **Cada 2 días** consulta el data mart, porque Supabase pausa los proyectos gratuitos tras 7 días sin actividad.
+- **Cada 6 horas** abre el dashboard con un navegador sin pantalla (`scripts/despertar_streamlit.py`) y lo despierta si está dormido, porque Streamlit duerme las apps tras unas 12 horas sin visitas.
+
+Usa el secret `DATABASE_URL` del repositorio (*Settings → Secrets and variables → Actions*). GitHub desactiva los workflows programados si el repositorio pasa 60 días sin commits. Si eso pasa, actívalo de nuevo en **Actions → Keepalive → Enable workflow**.
 
 ## Nota sobre los datos
 
