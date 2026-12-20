@@ -1,5 +1,9 @@
 # B2B Sales Analytics
 
+[![Abrir en Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://b2b-sales-analytics-wvsq29jzdd7xz7vjy5mmaf.streamlit.app/)
+
+**👉 [Ver el dashboard en vivo](https://b2b-sales-analytics-wvsq29jzdd7xz7vjy5mmaf.streamlit.app/)**: público, sin cuenta ni registro.
+
 Pipeline **ETL en Python** que integra los datos de ventas de un ERP (SAP S/4HANA), una plataforma de e-commerce B2B y un maestro de productos (MDM). Con ellos llena un **data mart con modelo estrella** en PostgreSQL, y ese data mart alimenta un **dashboard de Balanced Scorecard** en Apache Superset que sigue las ventas por canales digitales.
 
 ![Flujo ETL](docs/diagramas/png/flujo-etl.png)
@@ -149,7 +153,7 @@ Crea los esquemas, tablas y vistas si no existen, carga todo y muestra los indic
 
 ## Dashboard público (Streamlit)
 
-`app/streamlit_app.py` es una versión pública del dashboard: cualquiera puede abrirla sin cuenta ni invitación. Muestra el avance hacia la meta, las tarjetas de los 4 KPIs (2026 frente a 2025), los gráficos por mes, las distribuciones y las tablas por segmento, con filtros de meses y segmento. Las razones se recalculan en SQL sobre el periodo filtrado.
+`app/streamlit_app.py` es una versión pública del dashboard, publicada en **[b2b-sales-analytics-wvsq29jzdd7xz7vjy5mmaf.streamlit.app](https://b2b-sales-analytics-wvsq29jzdd7xz7vjy5mmaf.streamlit.app/)**. Cualquiera puede abrirla sin cuenta ni invitación. Muestra el avance hacia la meta, las tarjetas de los 4 KPIs (2026 frente a 2025), los gráficos por mes, las distribuciones y las tablas por segmento, con filtros de meses y segmento. Las razones se recalculan en SQL sobre el periodo filtrado.
 
 La app se conecta con un **usuario de solo lectura** (`streamlit_lector`). Ese usuario solo puede hacer `SELECT` sobre el esquema `dw`: no ve `staging`, tiene sus transacciones en modo solo lectura y sus consultas se cortan a los 30 segundos.
 
