@@ -30,15 +30,37 @@ MESES_POR_DEFECTO = [7, 8, 9, 10, 11]  # meses completos en ambos anios
 # ---------------------------------------------------------------------------
 def _url() -> str:
     try:
-        return st.secrets["DATABASE_URL"]
+        # Acepta DATABASE_URL arriba del todo, en minusculas o dentro de una seccion [algo]
+        for clave, valor in st.secrets.items():
+            if clave.lower() == "database_url":
+                return str(valor).strip()
+            if hasattr(valor, "items"):
+                for sub, subvalor in valor.items():
+                    if sub.lower() in ("database_url", "url"):
+                        return str(subvalor).strip()
     except Exception:
-        return os.getenv("DATABASE_URL", "")
+        pass
+    return os.getenv("DATABASE_URL", "").strip()
+
+
+def _claves_visibles() -> list[str]:
+    """Solo los NOMBRES de los secrets (nunca los valores), para diagnosticar."""
+    try:
+        return [f"{k}.{s}" if hasattr(v, "items") else k
+                for k, v in st.secrets.items() for s in (v.keys() if hasattr(v, "items") else [None])]
+    except Exception as e:
+        return [f"(no se pudieron leer los secrets: {type(e).__name__})"]
 
 
 def consultar(sql: str, params: dict | None = None) -> pd.DataFrame:
     url = _url()
     if not url:
-        st.error("Falta DATABASE_URL en los secrets de la app.")
+        st.error(
+            "Falta DATABASE_URL en los secrets de la app. "
+            f"Claves que la app ve: {_claves_visibles() or 'ninguna'}. "
+            "En Streamlit Cloud: Settings → Secrets → pega `DATABASE_URL = \"postgresql://...\"` → Save, "
+            "y luego Reboot app."
+        )
         st.stop()
     with psycopg.connect(url, prepare_threshold=None, connect_timeout=20) as conn:
         with conn.cursor() as cur:
