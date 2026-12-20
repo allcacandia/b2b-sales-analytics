@@ -13,3 +13,6 @@ dist/
 # Documentos académicos y respaldos
 docs/*.docx
 docs/*respaldo*
+
+# Secrets de Streamlit (cadena de conexion del usuario de solo lectura)
+app/.streamlit/secrets.toml

@@ -37,6 +37,7 @@ Cada registro descartado se guarda en `staging.etl_rechazos` con su motivo. Ning
 | Configuración | **python-dotenv** | Credenciales y parámetros en `.env` |
 | Documentación de datos | **openpyxl** / Excel | Mapeo físico de datos y trazabilidad de KPIs |
 | Visualización | **Apache Superset** / **Preset** | Dashboard BSC de 4 KPIs (creado por API o importado como ZIP) |
+| Dashboard público | **Streamlit** + **Altair** | App web de los 4 KPIs, abierta sin cuenta en Streamlit Community Cloud |
 | Diagramas | **PlantUML** | Flujo ETL y modelo estrella |
 
 ## Modelo de datos
@@ -97,6 +98,9 @@ Las reglas completas y su trazabilidad hasta cada KPI están en [`docs/mapeo_dat
 ## Estructura del proyecto
 
 ```
+├── app/
+│   ├── streamlit_app.py      Dashboard público de los 4 KPIs
+│   └── requirements.txt      Dependencias de la app (Streamlit Cloud)
 ├── data/raw/                 Fuentes simuladas (ERP, e-commerce, MDM) en CSV
 ├── etl/
 │   ├── extract.py            E: copia los CSV a staging con COPY
@@ -111,6 +115,7 @@ Las reglas completas y su trazabilidad hasta cada KPI están en [`docs/mapeo_dat
 │   └── 03_vistas_superset.sql
 ├── scripts/
 │   ├── generar_datos.py              Genera los datos simulados (semilla fija)
+│   ├── crear_usuario_lectura.py      Crea el usuario de solo lectura para la app
 │   ├── crear_dashboard_kpis_preset.py Crea el dashboard BSC por API
 │   └── exportar_dashboard_kpis_zip.py Exporta el dashboard como ZIP importable
 └── docs/                     Guías, mapeo de datos y diagramas
@@ -141,6 +146,24 @@ Crea los esquemas, tablas y vistas si no existen, carga todo y muestra los indic
 | `python scripts/generar_datos.py` | Vuelve a generar los CSV de origen (siempre los mismos datos) |
 
 **4. Dashboard.** Genera el ZIP con `python scripts/exportar_dashboard_kpis_zip.py` e impórtalo en Superset o Preset (*Dashboards → Import*). Si tu plan de Preset tiene API, usa `scripts/crear_dashboard_kpis_preset.py`. Hay un paso a paso en [`docs/GUIA_SUPERSET.md`](docs/GUIA_SUPERSET.md).
+
+## Dashboard público (Streamlit)
+
+`app/streamlit_app.py` es una versión pública del dashboard: cualquiera puede abrirla sin cuenta ni invitación. Muestra el avance hacia la meta, las tarjetas de los 4 KPIs (2026 frente a 2025), los gráficos por mes, las distribuciones y las tablas por segmento, con filtros de meses y segmento. Las razones se recalculan en SQL sobre el periodo filtrado.
+
+La app se conecta con un **usuario de solo lectura** (`streamlit_lector`). Ese usuario solo puede hacer `SELECT` sobre el esquema `dw`: no ve `staging`, tiene sus transacciones en modo solo lectura y sus consultas se cortan a los 30 segundos.
+
+```bash
+python scripts/crear_usuario_lectura.py   # crea el usuario y escribe app/.streamlit/secrets.toml
+pip install -r app/requirements.txt
+streamlit run app/streamlit_app.py
+```
+
+**Publicarla en Streamlit Community Cloud (gratis):**
+1. Entra a [share.streamlit.io](https://share.streamlit.io) con tu cuenta de GitHub y pulsa **Create app**.
+2. Elige el repositorio, la rama `main` y el archivo `app/streamlit_app.py`.
+3. En **Advanced settings → Secrets**, pega el contenido de `app/.streamlit/secrets.toml`.
+4. Pulsa **Deploy**. La app queda en una URL pública `*.streamlit.app`.
 
 ## Nota sobre los datos
 
