@@ -4,3 +4,7 @@ primaryColor = "#257de0"
 
 [browser]
 gatherUsageStats = false
+
+[client]
+# Los visitantes no ven trazas ni mensajes tecnicos de error (pueden incluir usuario y host de la base)
+showErrorDetails = "none"

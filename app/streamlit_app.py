@@ -62,11 +62,18 @@ def consultar(sql: str, params: dict | None = None) -> pd.DataFrame:
             "y luego Reboot app."
         )
         st.stop()
-    with psycopg.connect(url, prepare_threshold=None, connect_timeout=20) as conn:
-        with conn.cursor() as cur:
-            cur.execute(sql, params)
-            cols = [d.name for d in cur.description]
-            df = pd.DataFrame(cur.fetchall(), columns=cols)
+    try:
+        with psycopg.connect(url, prepare_threshold=None, connect_timeout=20) as conn:
+            with conn.cursor() as cur:
+                cur.execute(sql, params)
+                cols = [d.name for d in cur.description]
+                df = pd.DataFrame(cur.fetchall(), columns=cols)
+    except psycopg.Error as e:
+        # El detalle (host, usuario) solo va a los logs, que ve el dueño en "Manage app";
+        # el visitante ve un mensaje generico.
+        print(f"Error de base de datos: {type(e).__name__}: {e}", flush=True)
+        st.error("No se pudo consultar la base de datos en este momento. Intenta de nuevo en unos minutos.")
+        st.stop()
     # NUMERIC llega como Decimal: a float para calcular y graficar
     for c in df.columns:
         if df[c].dtype == object and len(df) and hasattr(df[c].iloc[0], "as_tuple"):
